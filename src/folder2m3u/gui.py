@@ -186,7 +186,7 @@ class MainWindow(QMainWindow):
         self.relative_cb.setChecked(True)
         self.extended_cb = QCheckBox("Extended M3U (#EXTM3U)")
         self.subfolders_cb = QCheckBox("Include subfolder tracks")
-        self.ignore_hidden_cb = QCheckBox("Ignore hidden & ._* files")
+        self.ignore_hidden_cb = QCheckBox("Ignore hidden && ._* files")
         self.ignore_hidden_cb.setChecked(True)
         self.overwrite_cb = QCheckBox("Overwrite existing")
         self.overwrite_cb.setChecked(True)

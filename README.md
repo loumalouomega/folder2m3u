@@ -24,6 +24,10 @@
   <a href="https://pypi.org/project/folder2m3u/">PyPI</a>
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/gui-main.png" alt="folder2m3u PySide6 GUI screenshot" width="820">
+</p>
+
 ---
 
 ## How It Works

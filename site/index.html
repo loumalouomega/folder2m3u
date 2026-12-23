@@ -373,6 +373,78 @@
       font-size: 0.88rem;
     }
 
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .gallery-card:hover {
+      border-color: #3a5280;
+      transform: translateY(-2px);
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--border);
+      background: #0a101d;
+    }
+
+    .gallery-caption {
+      padding: 14px 16px;
+    }
+
+    .gallery-caption h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .gallery-caption p {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    /* Lightbox modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(100%, 1120px);
+      max-height: 90vh;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
@@ -407,6 +479,7 @@
         </a>
         <div class="nav-links">
           <a href="#downloads">Downloads</a>
+          <a href="#gallery">Gallery</a>
           <a href="#usage">Install &amp; Usage</a>
           <a href="#features">Features</a>
           <a href="https://github.com/loumalouomega/folder2m3u" target="_blank" rel="noopener">GitHub</a>
@@ -592,6 +665,51 @@ folder2m3u-gui</pre>
       </div>
     </section>
 
+    <section id="gallery">
+      <h2 class="section-title">Gallery</h2>
+      <p class="section-subtitle">
+        Real screenshots of the PySide6 desktop app across common workflows. Click any image to zoom.
+      </p>
+
+      <div class="gallery-grid">
+        <figure class="gallery-card">
+          <img
+            src="screenshots/gui-main.png"
+            alt="folder2m3u main desktop view with generated playlists and M3U preview"
+            data-lightbox
+          />
+          <figcaption class="gallery-caption">
+            <h3>Recursive Scan &amp; Live Preview</h3>
+            <p>Generates album playlists with natural track sorting, real-time progress bar, filterable list, and built-in M3U preview.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <img
+            src="screenshots/gui-extended.png"
+            alt="folder2m3u dry-run preview with Extended M3U8 (#EXTM3U / #EXTINF) output"
+            data-lightbox
+          />
+          <figcaption class="gallery-caption">
+            <h3>Extended M3U8 &amp; Dry-Run Preview</h3>
+            <p>Preview <code>#EXTM3U</code> / <code>#EXTINF</code> playlists without writing to disk before committing changes to your library.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <img
+            src="screenshots/gui-legacy.png"
+            alt="folder2m3u configured for legacy MP3 players with Windows paths, CRLF, and latin-1 encoding"
+            data-lightbox
+          />
+          <figcaption class="gallery-caption">
+            <h3>Legacy MP3 Player Compatibility</h3>
+            <p>Export to a separate <code>Playlists/</code> folder using Windows <code>\</code> separators, CRLF line endings, and <code>latin-1</code> encoding.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
     <footer>
       <span>© 2026 Vicente Mataix Ferrándiz · Released under the <a href="https://github.com/loumalouomega/folder2m3u/blob/master/LICENSE">MIT License</a></span>
       <span>
@@ -601,6 +719,10 @@ folder2m3u-gui</pre>
       </span>
     </footer>
   </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
 
   <script>
     (function () {
@@ -691,6 +813,23 @@ folder2m3u-gui</pre>
           metaEl.textContent =
             "No binary release published yet — install via pip below or watch GitHub Releases.";
         });
+
+      // Lightbox for Gallery screenshots
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      document.querySelectorAll("[data-lightbox]").forEach((img) => {
+        img.addEventListener("click", () => {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.add("open");
+        });
+      });
+      lightbox.addEventListener("click", () => {
+        lightbox.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") lightbox.classList.remove("open");
+      });
     })();
   </script>
 </body>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="folderBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="folderFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#020617" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded dark app icon tile -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <rect x="10" y="10" width="236" height="236" rx="50" fill="none" stroke="#334155" stroke-width="2" opacity="0.6"/>
+
+  <!-- Folder back & tab -->
+  <g filter="url(#shadow)">
+    <path d="M40 72 C40 60 50 50 62 50 L98 50 C105 50 111 54 115 60 L124 72 L194 72 C206 72 216 82 216 94 L216 178 C216 190 206 200 194 200 L62 200 C50 200 40 190 40 178 Z" fill="url(#folderBack)"/>
+
+    <!-- Paper/playlist card peeking from inside the folder -->
+    <rect x="58" y="64" width="140" height="62" rx="10" fill="#F8FAFC"/>
+    <rect x="72" y="78" width="66" height="6" rx="3" fill="#94A3B8"/>
+    <rect x="72" y="92" width="48" height="6" rx="3" fill="#CBD5E1"/>
+
+    <!-- Folder front flap -->
+    <rect x="40" y="88" width="176" height="112" rx="18" fill="url(#folderFront)"/>
+    <path d="M40 106 C40 96 48 88 58 88 L198 88 C208 88 216 96 216 106 L216 112 L40 112 Z" fill="#93C5FD" opacity="0.28"/>
+
+    <!-- Playlist bars inside folder front -->
+    <rect x="64" y="120" width="62" height="10" rx="5" fill="#FFFFFF" opacity="0.95"/>
+    <rect x="64" y="142" width="52" height="10" rx="5" fill="#E0F2FE" opacity="0.9"/>
+    <rect x="64" y="164" width="40" height="10" rx="5" fill="#BAE6FD" opacity="0.85"/>
+
+    <!-- Musical note badge -->
+    <circle cx="174" cy="146" r="36" fill="url(#accent)"/>
+    <circle cx="174" cy="146" r="34" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.35"/>
+
+    <!-- Beamed eighth note -->
+    <g fill="#FFFFFF">
+      <circle cx="163" cy="160" r="8"/>
+      <circle cx="187" cy="155" r="8"/>
+      <rect x="168" y="127" width="5.5" height="33" rx="2.5"/>
+      <rect x="192" y="122" width="5.5" height="33" rx="2.5"/>
+      <path d="M168 127 L197.5 121 L197.5 130 L168 136 Z"/>
+    </g>
+  </g>
+</svg>

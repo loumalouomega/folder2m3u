@@ -1,0 +1,90 @@
+name: Build & Publish Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux-x86_64
+            archive: tar
+          - os: windows-latest
+            label: windows-x64
+            archive: zip
+          - os: macos-latest
+            label: macos
+            archive: tar
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[gui,metadata]" pyinstaller
+
+      - name: Build CLI executable
+        run: |
+          pyinstaller --onefile --name folder2m3u src/folder2m3u/cli.py
+
+      - name: Build GUI executable
+        run: |
+          pyinstaller --onefile --windowed --name folder2m3u-gui --add-data "assets/icon.svg${{ runner.os == 'Windows' && ';' || ':' }}assets" src/folder2m3u/gui.py
+
+      - name: Package artifacts (Linux / macOS)
+        if: matrix.archive == 'tar'
+        run: |
+          mkdir -p bundle
+          cp dist/folder2m3u bundle/
+          cp dist/folder2m3u-gui bundle/
+          cp README.md LICENSE bundle/
+          tar -czf folder2m3u-${{ matrix.label }}.tar.gz -C bundle .
+
+      - name: Package artifacts (Windows)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path bundle | Out-Null
+          Copy-Item dist\folder2m3u.exe bundle\
+          Copy-Item dist\folder2m3u-gui.exe bundle\
+          Copy-Item README.md, LICENSE bundle\
+          Compress-Archive -Path bundle\* -DestinationPath folder2m3u-${{ matrix.label }}.zip -Force
+
+      - name: Upload release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: folder2m3u-${{ matrix.label }}
+          path: folder2m3u-${{ matrix.label }}.*
+
+  publish:
+    name: Create GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*

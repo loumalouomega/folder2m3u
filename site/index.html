@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>folder2m3u — Download</title>
+  <meta
+    name="description"
+    content="Recursively scan folders and generate M3U/M3U8 playlists from your audio files. Download the desktop GUI or CLI for Windows, macOS, and Linux."
+  />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-soft: #111a2e;
+      --surface: #162036;
+      --surface-hover: #1c2944;
+      --border: #263554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-light: #60a5fa;
+      --teal: #14b8a6;
+      --emerald: #34d399;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(59, 130, 246, 0.22), transparent),
+        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(20, 184, 166, 0.14), transparent),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--blue-light);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    header {
+      border-bottom: 1px solid rgba(38, 53, 84, 0.7);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.8);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 72px 0 48px;
+    }
+
+    .hero-icon {
+      width: 104px;
+      height: 104px;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 16px 32px rgba(2, 6, 23, 0.55));
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), #2563eb);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--blue-light), var(--blue));
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: #3b4f78;
+    }
+
+    /* Release status note */
+    .release-meta {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Section */
+    section {
+      padding: 44px 0;
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+    }
+
+    /* Download cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: #3a5280;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.14);
+      color: var(--blue-light);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      flex: 1;
+    }
+
+    .card .btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .asset-name {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    /* How it works + code block */
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .code-box {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .code-box-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    pre {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+
+    .copy-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .accent-arrow {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* Features */
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .feature-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.96rem;
+    }
+
+    .feature-item span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        padding: 48px 0 32px;
+      }
+      .nav-links {
+        gap: 12px;
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <a class="brand" href="#">
+          <img src="icon.svg" alt="folder2m3u logo" />
+          <span>folder2m3u</span>
+        </a>
+        <div class="nav-links">
+          <a href="#downloads">Downloads</a>
+          <a href="#usage">Install &amp; Usage</a>
+          <a href="#features">Features</a>
+          <a href="https://github.com/loumalouomega/folder2m3u" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <img class="hero-icon" src="icon.svg" alt="folder2m3u app icon" />
+      <div class="pill" id="version-pill">MIT Licensed · Python 3.10+</div>
+      <h1>Turn Music Folders Into<br />Ready-to-Play M3U Playlists</h1>
+      <p>
+        Recursively scan your audio library and generate clean <code>.m3u</code> / <code>.m3u8</code>
+        playlists named after your folder structure. Built for legacy MP3 players, DAPs, and modern desktops.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" id="primary-download-btn" href="#downloads">
+          Download folder2m3u
+        </a>
+        <a
+          class="btn btn-secondary"
+          href="https://github.com/loumalouomega/folder2m3u/releases"
+          target="_blank"
+          rel="noopener"
+        >
+          All Releases
+        </a>
+        <a
+          class="btn btn-secondary"
+          href="https://github.com/loumalouomega/folder2m3u"
+          target="_blank"
+          rel="noopener"
+        >
+          View Source
+        </a>
+      </div>
+      <div class="release-meta" id="release-meta">
+        Checking latest GitHub release…
+      </div>
+    </section>
+
+    <section id="downloads">
+      <h2 class="section-title">Downloads</h2>
+      <p class="section-subtitle">
+        Grab a standalone build from GitHub Releases or install directly via <code>pip</code>.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header">
+            <h3>Windows</h3>
+            <span class="badge">x64</span>
+          </div>
+          <p>Desktop GUI &amp; CLI bundle packaged for Windows 10/11. No Python installation required.</p>
+          <span class="asset-name" id="win-asset">Latest release archive (.zip)</span>
+          <a
+            class="btn btn-secondary"
+            id="win-download"
+            href="https://github.com/loumalouomega/folder2m3u/releases/latest"
+            target="_blank"
+            rel="noopener"
+          >
+            Download for Windows
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>macOS</h3>
+            <span class="badge">Universal / ARM</span>
+          </div>
+          <p>Standalone app bundle for macOS. Automatically ignores AppleDouble (<code>._*</code>) junk files.</p>
+          <span class="asset-name" id="mac-asset">Latest release archive (.zip / .tar.gz)</span>
+          <a
+            class="btn btn-secondary"
+            id="mac-download"
+            href="https://github.com/loumalouomega/folder2m3u/releases/latest"
+            target="_blank"
+            rel="noopener"
+          >
+            Download for macOS
+          </a>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Linux</h3>
+            <span class="badge">x86_64</span>
+          </div>
+          <p>Portable Linux build with PySide6 GUI and zero-dependency CLI for any modern distro.</p>
+          <span class="asset-name" id="linux-asset">Latest release archive (.tar.gz)</span>
+          <a
+            class="btn btn-secondary"
+            id="linux-download"
+            href="https://github.com/loumalouomega/folder2m3u/releases/latest"
+            target="_blank"
+            rel="noopener"
+          >
+            Download for Linux
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="usage">
+      <h2 class="section-title">How It Works &amp; Quick Start</h2>
+      <p class="section-subtitle">
+        Every folder containing audio files becomes a playlist named from its path relative to the root folder.
+      </p>
+
+      <div class="split">
+        <div class="code-box">
+          <div class="code-box-title">
+            <span>Example Output</span>
+          </div>
+          <pre>Music/
+├── The Beatles/
+│   └── Let it be/
+│       ├── 01 - Two of Us.mp3
+│       └── 02 - Dig a Pony.flac
+└── Pink Floyd/
+    └── The Wall/
+        └── Disc 1/
+            └── 01 - In the Flesh.mp3
+
+<span class="accent-arrow">→</span> The Beatles - Let it be.m3u
+<span class="accent-arrow">→</span> Pink Floyd - The Wall - Disc 1.m3u</pre>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-title">
+            <span>Install via Python / pip</span>
+            <button class="copy-btn" type="button" data-copy="pip-cmd">Copy</button>
+          </div>
+          <pre id="pip-cmd"># CLI only (zero dependencies)
+pip install "git+https://github.com/loumalouomega/folder2m3u.git"
+
+# With PySide6 desktop GUI
+pip install "folder2m3u[gui] @ git+https://github.com/loumalouomega/folder2m3u.git"
+
+# Run CLI in your music folder
+folder2m3u /path/to/Music
+
+# Launch the GUI
+folder2m3u-gui</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">Features</h2>
+      <p class="section-subtitle">
+        Designed to be simple out of the box, with the exact options legacy hardware players care about.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <strong>Zero-Dependency CLI</strong>
+          <span>Pure Python standard library—runs cleanly in terminals, scripts, and NAS boxes.</span>
+        </div>
+        <div class="feature-item">
+          <strong>PySide6 Desktop GUI</strong>
+          <span>Drag-and-drop folders, live progress bar, cancellation, log drawer, and instant M3U preview.</span>
+        </div>
+        <div class="feature-item">
+          <strong>Legacy Player Ready</strong>
+          <span>Relative paths by default, optional CRLF endings, Windows <code>\</code> separators, and <code>latin-1</code>/<code>cp1252</code> encodings.</span>
+        </div>
+        <div class="feature-item">
+          <strong>Natural Track Sorting</strong>
+          <span>Orders <code>Track 2.mp3</code> before <code>Track 10.mp3</code> so albums always play properly.</span>
+        </div>
+        <div class="feature-item">
+          <strong>16+ Audio Formats</strong>
+          <span>Supports MP3, FLAC, WAV, OGG, OPUS, M4A, AAC, WMA, AIFF, APE, WV, ALAC, DSF, and more.</span>
+        </div>
+        <div class="feature-item">
+          <strong>Extended M3U Optional</strong>
+          <span>Emit <code>#EXTM3U</code> / <code>#EXTINF</code> headers using <code>mutagen</code> tags when installed.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Vicente Mataix Ferrándiz · Released under the <a href="https://github.com/loumalouomega/folder2m3u/blob/master/LICENSE">MIT License</a></span>
+      <span>
+        <a href="https://github.com/loumalouomega/folder2m3u">GitHub</a> ·
+        <a href="https://github.com/loumalouomega/folder2m3u/releases">Releases</a> ·
+        <a href="https://github.com/loumalouomega/folder2m3u/issues">Issues</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const repo = "loumalouomega/folder2m3u";
+      const apiUrl = `https://api.github.com/repos/${repo}/releases/latest`;
+      const metaEl = document.getElementById("release-meta");
+      const pillEl = document.getElementById("version-pill");
+      const primaryBtn = document.getElementById("primary-download-btn");
+
+      const copyButtons = document.querySelectorAll(".copy-btn");
+      copyButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          navigator.clipboard.writeText(target.textContent).then(() => {
+            const prev = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = prev;
+            }, 1500);
+          });
+        });
+      });
+
+      function detectOS() {
+        const ua = navigator.userAgent.toLowerCase();
+        if (ua.includes("win")) return "windows";
+        if (ua.includes("mac")) return "macos";
+        if (ua.includes("linux")) return "linux";
+        return "other";
+      }
+
+      fetch(apiUrl)
+        .then((res) => {
+          if (!res.ok) throw new Error("No published release yet");
+          return res.json();
+        })
+        .then((release) => {
+          const tag = release.tag_name || "latest";
+          const published = release.published_at
+            ? new Date(release.published_at).toLocaleDateString()
+            : "";
+          pillEl.textContent = `Latest Release: ${tag} · MIT License`;
+          metaEl.textContent = published
+            ? `Version ${tag} · Published ${published}`
+            : `Version ${tag}`;
+
+          const assets = Array.isArray(release.assets) ? release.assets : [];
+          const findAsset = (patterns) =>
+            assets.find((a) => patterns.some((p) => a.name.toLowerCase().includes(p)));
+
+          const win = findAsset(["win", "windows"]);
+          const mac = findAsset(["mac", "darwin", "osx"]);
+          const linux = findAsset(["linux", "ubuntu"]);
+
+          const setCard = (idBtn, idLabel, asset, labelFallback) => {
+            const btn = document.getElementById(idBtn);
+            const lbl = document.getElementById(idLabel);
+            if (asset) {
+              btn.href = asset.browser_download_url;
+              lbl.textContent = `${asset.name} (${(asset.size / (1024 * 1024)).toFixed(1)} MB)`;
+            } else {
+              btn.href = release.html_url || `https://github.com/${repo}/releases/latest`;
+              lbl.textContent = labelFallback;
+            }
+          };
+
+          setCard("win-download", "win-asset", win, "Available via GitHub Releases");
+          setCard("mac-download", "mac-asset", mac, "Available via GitHub Releases");
+          setCard("linux-download", "linux-asset", linux, "Available via GitHub Releases");
+
+          const os = detectOS();
+          if (os === "windows" && win) {
+            primaryBtn.href = win.browser_download_url;
+            primaryBtn.textContent = `Download ${tag} for Windows`;
+          } else if (os === "macos" && mac) {
+            primaryBtn.href = mac.browser_download_url;
+            primaryBtn.textContent = `Download ${tag} for macOS`;
+          } else if (os === "linux" && linux) {
+            primaryBtn.href = linux.browser_download_url;
+            primaryBtn.textContent = `Download ${tag} for Linux`;
+          } else if (release.html_url) {
+            primaryBtn.href = release.html_url;
+            primaryBtn.textContent = `Download ${tag}`;
+          }
+        })
+        .catch(() => {
+          metaEl.textContent =
+            "No binary release published yet — install via pip below or watch GitHub Releases.";
+        });
+    })();
+  </script>
+</body>
+</html>

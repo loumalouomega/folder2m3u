@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/folder2m3u/"><img src="https://img.shields.io/pypi/v/folder2m3u.svg" alt="PyPI Version"></a>
-  <a href="https://pypi.org/project/folder2m3u/"><img src="https://img.shields.io/pypi/dm/folder2m3u.svg" alt="PyPI Downloads"></a>
+  <a href="https://github.com/loumalouomega/folder2m3u/releases"><img src="https://img.shields.io/github/downloads/loumalouomega/folder2m3u/total.svg" alt="Downloads"></a>
   <a href="https://pypi.org/project/folder2m3u/"><img src="https://img.shields.io/pypi/pyversions/folder2m3u.svg" alt="Python Versions"></a>
   <a href="https://loumalouomega.github.io/folder2m3u/"><img src="https://img.shields.io/badge/download-website-14B8A6.svg" alt="Download Site"></a>
   <a href="https://github.com/loumalouomega/folder2m3u/actions/workflows/ci.yml"><img src="https://github.com/loumalouomega/folder2m3u/actions/workflows/ci.yml/badge.svg" alt="CI"></a>

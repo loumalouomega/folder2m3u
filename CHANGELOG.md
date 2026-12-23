@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-23
+
+### Added
+- **Automatic metadata inference & missing tag filling** (`src/folder2m3u/metadata.py`, optional `mutagen` extra):
+  - Infers `genre`, `artist`, `album`, `date` (year), `discnumber`, `tracknumber`, and `title` from paths relative to the scan root (`Genre/Artist/Album`, `Artist/Album`, `Artist - Album`, `Album`, including multi-disc `Disc N` / `CD N` / `Side N` subfolders and release noise stripping).
+  - Writes only missing tags by default via `mutagen.File(..., easy=True)` (supports `add_tags()` for untagged files and `--overwrite-tags` when replacing existing tags is desired).
+  - Falls back to path-inferred `artist - title` for `#EXTINF` playlist headers when `--fill-tags` is combined with `--extended`.
+- **CLI flags**: `--fill-tags` and `--overwrite-tags`, with tag summary counts and a warning when `mutagen` is not installed.
+- **GUI controls**: **Fill missing audio tags** and **Overwrite tags** checkboxes, plus tag summary counts in the status bar and activity log.
+- **Unit & integration tests** in `tests/test_metadata.py` covering folder-depth inference, multi-disc folders, missing-only writes, overwrite mode, dry-run, untagged files, missing `mutagen`, `#EXTINF` fallback, and CLI integration.
+
+### Changed
+- Reused shared `_DISC_FOLDER_RE` and `clean_name()` helpers from `folder2m3u.metadata` in `src/folder2m3u/covers.py`.
+
 ## [0.5.0] - 2026-12-23
 
 ### Security
@@ -81,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `pages.yml` — Automated GitHub Pages deployment for `site/`.
   - `release.yml` — Builds standalone Linux, Windows, and macOS binaries with PyInstaller on `v*` tags / published releases and publishes to **PyPI** via Trusted Publishing (OIDC).
 
+[0.6.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/loumalouomega/folder2m3u/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.3.0...v0.4.0

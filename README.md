@@ -65,6 +65,7 @@ Files placed directly inside `Music/` use the root folder name (`Music.m3u`). Em
   - Automatically skips hidden files and macOS AppleDouble (`._*`) junk files.
 - **Natural track sorting** (`Track 2.mp3` comes before `Track 10.mp3`).
 - **Optional Extended M3U (`#EXTM3U` / `#EXTINF`)** — uses `mutagen` when installed for track durations and `Artist - Title` tags.
+- **Optional automatic album cover fetching** (`--fetch-covers`) — searches **MusicBrainz / Cover Art Archive** with an **iTunes Search API** fallback and saves `cover.jpg` / `folder.jpg` into each album folder (skipping existing covers, zero extra dependencies).
 - **Dry-run preview**, **skip existing**, **custom delimiter**, **custom output directory**, and optional **recursive subfolder playlists**.
 
 ## Installation
@@ -121,6 +122,9 @@ folder2m3u /path/to/Music --ext mp3,flac --skip-existing
 
 # Include tracks from subfolders inside parent playlists
 folder2m3u /path/to/Music --include-subfolders
+
+# Also download missing album covers (cover.jpg by default, or folder.jpg)
+folder2m3u /path/to/Music --fetch-covers --cover-name folder.jpg
 ```
 
 You can also run via Python module:

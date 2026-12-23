@@ -122,6 +122,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="Preview playlists that would be generated without writing files.",
     )
     parser.add_argument(
+        "--fetch-covers",
+        action="store_true",
+        help=(
+            "Search and download album cover art (via MusicBrainz/Cover Art Archive "
+            "with iTunes fallback) into each album folder."
+        ),
+    )
+    parser.add_argument(
+        "--cover-name",
+        default="cover.jpg",
+        metavar="FILENAME",
+        help='Filename for downloaded cover art (default: "cover.jpg", e.g. "folder.jpg").',
+    )
+    parser.add_argument(
+        "--overwrite-covers",
+        action="store_true",
+        help="Overwrite existing cover images instead of skipping them.",
+    )
+    parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -178,6 +197,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         ignore_hidden=not args.include_hidden,
         overwrite=not args.skip_existing,
         dry_run=args.dry_run,
+        fetch_covers=args.fetch_covers,
+        cover_filename=args.cover_name,
+        overwrite_covers=args.overwrite_covers,
     )
 
     def _on_progress(current: int, total: int, _folder: Path, message: str) -> None:
@@ -205,9 +227,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"{result.skipped_count} skipped, "
                 f"{result.error_count} error(s)"
             )
+        cover_summary = ""
+        if options.fetch_covers and result.cover_results:
+            cover_summary = (
+                f" Covers: {result.covers_downloaded_count} downloaded, "
+                f"{result.covers_skipped_count} skipped, "
+                f"{result.covers_not_found_count} not found, "
+                f"{result.covers_error_count} error(s)."
+            )
         print(
             f"{prefix}Scanned {result.folders_scanned} folder(s) — "
-            f"{counts} ({result.total_tracks} track(s) total)."
+            f"{counts} ({result.total_tracks} track(s) total).{cover_summary}"
         )
 
     return 1 if result.error_count > 0 else 0

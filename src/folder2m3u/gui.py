@@ -191,6 +191,21 @@ class MainWindow(QMainWindow):
         self.overwrite_cb = QCheckBox("Overwrite existing")
         self.overwrite_cb.setChecked(True)
         self.dry_run_cb = QCheckBox("Dry run (preview only)")
+        self.fetch_covers_cb = QCheckBox("Download album covers")
+        self.overwrite_covers_cb = QCheckBox("Overwrite covers")
+        self.overwrite_covers_cb.setEnabled(False)
+        self.cover_name_combo = QComboBox()
+        self.cover_name_combo.setEditable(True)
+        self.cover_name_combo.addItems(["cover.jpg", "folder.jpg", "front.jpg"])
+        self.cover_name_combo.setEnabled(False)
+        self.cover_name_combo.setMaximumWidth(110)
+        self.fetch_covers_cb.toggled.connect(self.overwrite_covers_cb.setEnabled)
+        self.fetch_covers_cb.toggled.connect(self.cover_name_combo.setEnabled)
+
+        cover_name_row = QHBoxLayout()
+        cover_name_row.setContentsMargins(0, 0, 0, 0)
+        cover_name_row.addWidget(QLabel("Cover file:"))
+        cover_name_row.addWidget(self.cover_name_combo)
 
         checks_layout.addWidget(self.relative_cb, 0, 0)
         checks_layout.addWidget(self.extended_cb, 1, 0)
@@ -198,6 +213,9 @@ class MainWindow(QMainWindow):
         checks_layout.addWidget(self.ignore_hidden_cb, 0, 1)
         checks_layout.addWidget(self.overwrite_cb, 1, 1)
         checks_layout.addWidget(self.dry_run_cb, 2, 1)
+        checks_layout.addWidget(self.fetch_covers_cb, 3, 0)
+        checks_layout.addWidget(self.overwrite_covers_cb, 3, 1)
+        checks_layout.addLayout(cover_name_row, 4, 0, 1, 2)
 
         options_layout.addLayout(left_form)
         options_layout.addSpacing(16)
@@ -448,6 +466,12 @@ class MainWindow(QMainWindow):
                 f"Done! {result.created_count} created, {result.updated_count} updated, "
                 f"{result.skipped_count} skipped, {result.error_count} error(s) "
                 f"({result.total_tracks} tracks)."
+            )
+        if result.cover_results:
+            summary += (
+                f" Covers: {result.covers_downloaded_count} downloaded, "
+                f"{result.covers_skipped_count} skipped, "
+                f"{result.covers_not_found_count} not found."
             )
         self.status_label.setText(summary)
         self._append_log(summary)

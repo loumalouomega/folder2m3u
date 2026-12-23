@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-23
+
+### Added
+- **Automatic album cover fetching** (`src/folder2m3u/covers.py`, zero extra required dependencies using stdlib `urllib`):
+  - Infers `(artist, album)` from audio tags (when `mutagen` is installed) or from the folder structure (`Artist/Album`, `Artist/Album/Disc 1`, `Artist - Album`), stripping common noise tags like `(1970)`, `[FLAC]`, and `(Remastered)`.
+  - Queries **MusicBrainz + Cover Art Archive** (`front-500`) with a polite `User-Agent` and 1 req/s rate limiting, falling back automatically to the **iTunes Search API** (`600x600`).
+  - Skips folders that already contain a cover image (`cover.jpg`, `folder.jpg`, `front.png`, etc.) unless overwriting is enabled.
+- **CLI flags**: `--fetch-covers`, `--cover-name FILENAME` (default: `cover.jpg`), and `--overwrite-covers`.
+- **GUI controls**: **Download album covers** checkbox, **Overwrite covers** checkbox, editable **Cover file** selector (`cover.jpg` / `folder.jpg` / `front.jpg`), and cover summary counts in the status bar & activity log.
+- **Unit tests** in `tests/test_covers.py` covering parsing, noise stripping, existing-cover detection, MusicBrainz primary fetch, iTunes fallback, dry-run behavior, and core integration (all HTTP calls mocked).
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
@@ -45,5 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `pages.yml` — Automated GitHub Pages deployment for `site/`.
   - `release.yml` — Builds standalone Linux, Windows, and macOS binaries with PyInstaller on `v*` tags / published releases and publishes to **PyPI** via Trusted Publishing (OIDC).
 
+[0.3.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/loumalouomega/folder2m3u/releases/tag/v0.1.0

@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
+from folder2m3u.covers import CoverFetcher, CoverResult
+
 DEFAULT_AUDIO_EXTENSIONS: frozenset[str] = frozenset(
     {
         ".mp3",
@@ -62,6 +64,9 @@ class ScanOptions:
     ignore_hidden: bool = True
     overwrite: bool = True
     dry_run: bool = False
+    fetch_covers: bool = False
+    cover_filename: str = "cover.jpg"
+    overwrite_covers: bool = False
 
     def __post_init__(self) -> None:
         self.root_dir = Path(self.root_dir).expanduser().resolve()
@@ -97,6 +102,7 @@ class ScanResult:
     root_dir: Path
     output_dir: Path
     entries: list[PlaylistEntry] = field(default_factory=list)
+    cover_results: list[CoverResult] = field(default_factory=list)
     folders_scanned: int = 0
     cancelled: bool = False
 
@@ -123,6 +129,22 @@ class ScanResult:
     @property
     def total_tracks(self) -> int:
         return sum(e.track_count for e in self.entries if e.status != "error")
+
+    @property
+    def covers_downloaded_count(self) -> int:
+        return sum(1 for c in self.cover_results if c.status == "downloaded")
+
+    @property
+    def covers_skipped_count(self) -> int:
+        return sum(1 for c in self.cover_results if c.status == "skipped")
+
+    @property
+    def covers_not_found_count(self) -> int:
+        return sum(1 for c in self.cover_results if c.status == "not_found")
+
+    @property
+    def covers_error_count(self) -> int:
+        return sum(1 for c in self.cover_results if c.status == "error")
 
 
 def normalize_extensions(extensions: Iterable[str]) -> frozenset[str]:
@@ -329,6 +351,7 @@ def generate_playlists(
     *,
     progress_callback: ProgressCallback | None = None,
     cancel_event: threading.Event | None = None,
+    cover_fetcher: CoverFetcher | None = None,
 ) -> ScanResult:
     """Recursively scan ``options.root_dir`` and generate M3U/M3U8 playlists.
 
@@ -351,6 +374,7 @@ def generate_playlists(
     if not options.dry_run:
         output_dir.mkdir(parents=True, exist_ok=True)
 
+    active_fetcher = cover_fetcher or (CoverFetcher() if options.fetch_covers else None)
     used_paths: set[str] = set()
 
     for index, folder in enumerate(folders, start=1):
@@ -400,10 +424,7 @@ def generate_playlists(
                     folder,
                     f"[Dry run] Would write {playlist_path.name} ({len(tracks)} tracks)",
                 )
-            continue
-
-        existed = playlist_path.exists()
-        if existed and not options.overwrite:
+        elif (existed := playlist_path.exists()) and not options.overwrite:
             entry = PlaylistEntry(
                 playlist_path=playlist_path,
                 source_folder=folder,
@@ -419,43 +440,67 @@ def generate_playlists(
                     folder,
                     f"Skipped existing: {playlist_path.name}",
                 )
-            continue
+        else:
+            try:
+                with playlist_path.open("w", encoding=options.encoding, newline="") as fh:
+                    fh.write(content)
+                status: EntryStatus = "updated" if existed else "created"
+                entry = PlaylistEntry(
+                    playlist_path=playlist_path,
+                    source_folder=folder,
+                    tracks=tracks,
+                    content=content,
+                    status=status,
+                )
+                result.entries.append(entry)
+                if progress_callback is not None:
+                    progress_callback(
+                        index,
+                        total_folders,
+                        folder,
+                        f"{status.capitalize()}: {playlist_path.name} ({len(tracks)} tracks)",
+                    )
+            except (OSError, UnicodeEncodeError) as exc:
+                entry = PlaylistEntry(
+                    playlist_path=playlist_path,
+                    source_folder=folder,
+                    tracks=tracks,
+                    content=content,
+                    status="error",
+                    error=str(exc),
+                )
+                result.entries.append(entry)
+                if progress_callback is not None:
+                    progress_callback(
+                        index,
+                        total_folders,
+                        folder,
+                        f"Error writing {playlist_path.name}: {exc}",
+                    )
 
-        try:
-            with playlist_path.open("w", encoding=options.encoding, newline="") as fh:
-                fh.write(content)
-            status: EntryStatus = "updated" if existed else "created"
-            entry = PlaylistEntry(
-                playlist_path=playlist_path,
-                source_folder=folder,
-                tracks=tracks,
-                content=content,
-                status=status,
+        if active_fetcher is not None and folder in direct_tracks:
+            cover_res = active_fetcher.fetch_for_folder(
+                folder,
+                options.root_dir,
+                tracks=direct_tracks[folder],
+                cover_filename=options.cover_filename,
+                overwrite=options.overwrite_covers,
+                dry_run=options.dry_run,
             )
-            result.entries.append(entry)
+            result.cover_results.append(cover_res)
             if progress_callback is not None:
-                progress_callback(
-                    index,
-                    total_folders,
-                    folder,
-                    f"{status.capitalize()}: {playlist_path.name} ({len(tracks)} tracks)",
-                )
-        except (OSError, UnicodeEncodeError) as exc:
-            entry = PlaylistEntry(
-                playlist_path=playlist_path,
-                source_folder=folder,
-                tracks=tracks,
-                content=content,
-                status="error",
-                error=str(exc),
-            )
-            result.entries.append(entry)
-            if progress_callback is not None:
-                progress_callback(
-                    index,
-                    total_folders,
-                    folder,
-                    f"Error writing {playlist_path.name}: {exc}",
-                )
+                if cover_res.status == "downloaded":
+                    msg = (
+                        f"Cover saved ({cover_res.source}): {rel_display}/{options.cover_filename}"
+                    )
+                elif cover_res.status == "skipped":
+                    msg = f"Cover exists (skipped): {rel_display}"
+                elif cover_res.status == "dry_run":
+                    msg = f"[Dry run] Would fetch cover for: {rel_display}"
+                elif cover_res.status == "not_found":
+                    msg = f"No cover found for: {rel_display}"
+                else:
+                    msg = f"Cover error ({rel_display}): {cover_res.error}"
+                progress_callback(index, total_folders, folder, msg)
 
     return result

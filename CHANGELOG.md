@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-23
+
+### Changed
+- Updated `site/index.html` installation commands to install directly from PyPI (`pip install folder2m3u` / `pip install "folder2m3u[gui]"`) instead of `git+https://...`.
+
+### Fixed
+- Updated `.github/workflows/release.yml` so `Create GitHub Release` still publishes available platform binaries (`linux-x86_64`, `windows-x64`, etc.) even if another hosted OS runner (such as macOS) times out waiting for capacity.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
@@ -56,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `pages.yml` — Automated GitHub Pages deployment for `site/`.
   - `release.yml` — Builds standalone Linux, Windows, and macOS binaries with PyInstaller on `v*` tags / published releases and publishes to **PyPI** via Trusted Publishing (OIDC).
 
+[0.4.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/loumalouomega/folder2m3u/releases/tag/v0.1.0

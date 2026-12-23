@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "folder2m3u"
-version = "0.3.0"
+version = "0.4.0"
 description = "Recursively scan folders and generate M3U/M3U8 playlists from audio files. CLI + PySide6 GUI."
 readme = "README.md"
 license = { file = "LICENSE" }

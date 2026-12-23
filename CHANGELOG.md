@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-23
+
+### Fixed
+- Split the macOS release build in `.github/workflows/release.yml` into a separate optional job (`continue-on-error: true`, `timeout-minutes: 15`) so GitHub macOS runner capacity outages no longer block or fail the Linux, Windows, and PyPI release publish. When macOS succeeds, it attaches `folder2m3u-macos.tar.gz` directly to the release.
+
 ## [0.4.0] - 2026-12-23
 
 ### Changed
@@ -64,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `pages.yml` — Automated GitHub Pages deployment for `site/`.
   - `release.yml` — Builds standalone Linux, Windows, and macOS binaries with PyInstaller on `v*` tags / published releases and publishes to **PyPI** via Trusted Publishing (OIDC).
 
+[0.4.1]: https://github.com/loumalouomega/folder2m3u/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/loumalouomega/folder2m3u/compare/v0.1.0...v0.2.0

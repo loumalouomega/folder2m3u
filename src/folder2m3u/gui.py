@@ -217,6 +217,13 @@ class MainWindow(QMainWindow):
         checks_layout.addWidget(self.overwrite_covers_cb, 3, 1)
         checks_layout.addLayout(cover_name_row, 4, 0, 1, 2)
 
+        self.fill_tags_cb = QCheckBox("Fill missing audio tags")
+        self.overwrite_tags_cb = QCheckBox("Overwrite tags")
+        self.overwrite_tags_cb.setEnabled(False)
+        self.fill_tags_cb.toggled.connect(self.overwrite_tags_cb.setEnabled)
+        checks_layout.addWidget(self.fill_tags_cb, 5, 0)
+        checks_layout.addWidget(self.overwrite_tags_cb, 5, 1)
+
         options_layout.addLayout(left_form)
         options_layout.addSpacing(16)
         options_layout.addLayout(mid_form)
@@ -390,6 +397,8 @@ class MainWindow(QMainWindow):
             ignore_hidden=self.ignore_hidden_cb.isChecked(),
             overwrite=self.overwrite_cb.isChecked(),
             dry_run=self.dry_run_cb.isChecked(),
+            fill_tags=self.fill_tags_cb.isChecked(),
+            overwrite_tags=self.overwrite_tags_cb.isChecked(),
         )
 
     def _append_log(self, message: str) -> None:
@@ -473,6 +482,20 @@ class MainWindow(QMainWindow):
                 f"{result.covers_skipped_count} skipped, "
                 f"{result.covers_not_found_count} not found."
             )
+        if result.tag_results:
+            if result.tags_dry_run_count and not result.tags_updated_count:
+                summary += (
+                    f" Tags: {result.tags_dry_run_count} would update, "
+                    f"{result.tags_skipped_count} skipped."
+                )
+            else:
+                summary += (
+                    f" Tags: {result.tags_updated_count} updated, "
+                    f"{result.tags_skipped_count} skipped, "
+                    f"{result.tags_error_count} error(s)."
+                )
+            if result.tags_unavailable_count:
+                summary += f" ({result.tags_unavailable_count} unavailable — install mutagen)."
         self.status_label.setText(summary)
         self._append_log(summary)
 

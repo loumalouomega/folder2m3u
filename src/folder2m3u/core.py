@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from folder2m3u.covers import CoverFetcher, CoverResult
+from folder2m3u.metadata import TagResult, apply_missing_tags, infer_metadata_from_path
 
 DEFAULT_AUDIO_EXTENSIONS: frozenset[str] = frozenset(
     {
@@ -67,6 +68,8 @@ class ScanOptions:
     fetch_covers: bool = False
     cover_filename: str = "cover.jpg"
     overwrite_covers: bool = False
+    fill_tags: bool = False
+    overwrite_tags: bool = False
 
     def __post_init__(self) -> None:
         self.root_dir = Path(self.root_dir).expanduser().resolve()
@@ -103,6 +106,7 @@ class ScanResult:
     output_dir: Path
     entries: list[PlaylistEntry] = field(default_factory=list)
     cover_results: list[CoverResult] = field(default_factory=list)
+    tag_results: list[TagResult] = field(default_factory=list)
     folders_scanned: int = 0
     cancelled: bool = False
 
@@ -145,6 +149,26 @@ class ScanResult:
     @property
     def covers_error_count(self) -> int:
         return sum(1 for c in self.cover_results if c.status == "error")
+
+    @property
+    def tags_updated_count(self) -> int:
+        return sum(1 for t in self.tag_results if t.status == "updated")
+
+    @property
+    def tags_skipped_count(self) -> int:
+        return sum(1 for t in self.tag_results if t.status == "skipped")
+
+    @property
+    def tags_dry_run_count(self) -> int:
+        return sum(1 for t in self.tag_results if t.status == "dry_run")
+
+    @property
+    def tags_unavailable_count(self) -> int:
+        return sum(1 for t in self.tag_results if t.status == "unavailable")
+
+    @property
+    def tags_error_count(self) -> int:
+        return sum(1 for t in self.tag_results if t.status == "error")
 
 
 def normalize_extensions(extensions: Iterable[str]) -> frozenset[str]:
@@ -227,40 +251,48 @@ def _format_track_path(
     return raw
 
 
-def _read_extinf_metadata(track: Path) -> tuple[int, str]:
-    """Read (duration_seconds, display_title) via mutagen if available."""
-    fallback_title = track.stem
+def _read_extinf_metadata(track: Path, root_dir: Path | None = None) -> tuple[int, str]:
+    """Read (duration_seconds, display_title) via mutagen, falling back to path inference."""
+    duration = -1
+    title = ""
+    artist = ""
+
     try:
         import mutagen  # type: ignore[import-not-found]
     except ImportError:
-        return -1, fallback_title
+        mutagen = None  # type: ignore[assignment]
 
-    try:
-        audio = mutagen.File(track, easy=True)
-    except Exception:
-        return -1, fallback_title
+    if mutagen is not None:
+        try:
+            audio = mutagen.File(track, easy=True)
+        except Exception:
+            audio = None
 
-    if audio is None:
-        return -1, fallback_title
+        if audio is not None:
+            info = getattr(audio, "info", None)
+            length = getattr(info, "length", None)
+            if isinstance(length, (int, float)) and length > 0:
+                duration = round(length)
 
-    duration = -1
-    info = getattr(audio, "info", None)
-    length = getattr(info, "length", None)
-    if isinstance(length, (int, float)) and length > 0:
-        duration = round(length)
+            title_values = audio.get("title") if hasattr(audio, "get") else None
+            artist_values = audio.get("artist") if hasattr(audio, "get") else None
 
-    title_values = audio.get("title") if hasattr(audio, "get") else None
-    artist_values = audio.get("artist") if hasattr(audio, "get") else None
+            title = str(title_values[0]).strip() if title_values else ""
+            artist = str(artist_values[0]).strip() if artist_values else ""
 
-    title = str(title_values[0]).strip() if title_values else ""
-    artist = str(artist_values[0]).strip() if artist_values else ""
+    if root_dir is not None and (not title or not artist):
+        inferred = infer_metadata_from_path(track, root_dir)
+        if not artist and inferred.artist:
+            artist = inferred.artist
+        if not title and inferred.title:
+            title = inferred.title
 
     if artist and title:
         display = f"{artist} - {title}"
     elif title:
         display = title
     else:
-        display = fallback_title
+        display = track.stem
 
     return duration, display
 
@@ -276,7 +308,10 @@ def build_playlist_content(tracks: list[Path], options: ScanOptions) -> str:
 
     for track in tracks:
         if options.extended:
-            duration, display_title = _read_extinf_metadata(track)
+            duration, display_title = _read_extinf_metadata(
+                track,
+                root_dir=options.root_dir if options.fill_tags else None,
+            )
             lines.append(f"#EXTINF:{duration},{display_title}")
 
         lines.append(
@@ -398,6 +433,32 @@ def generate_playlists(
                     f"Skipped empty folder: {rel_display}",
                 )
             continue
+
+        if options.fill_tags and folder in direct_tracks:
+            for track in direct_tracks[folder]:
+                if cancel_event is not None and cancel_event.is_set():
+                    break
+                inferred = infer_metadata_from_path(track, options.root_dir)
+                tag_res = apply_missing_tags(
+                    track,
+                    inferred,
+                    overwrite=options.overwrite_tags,
+                    dry_run=options.dry_run,
+                )
+                result.tag_results.append(tag_res)
+                if progress_callback is not None:
+                    fields_str = ", ".join(tag_res.written_fields)
+                    if tag_res.status == "updated":
+                        tmsg = f"Tags updated ({fields_str}): {track.name}"
+                    elif tag_res.status == "dry_run":
+                        tmsg = f"[Dry run] Would write tags ({fields_str}): {track.name}"
+                    elif tag_res.status == "skipped":
+                        tmsg = f"Tags complete (skipped): {track.name}"
+                    elif tag_res.status == "unavailable":
+                        tmsg = f"Tag fill unavailable: {tag_res.error}"
+                    else:
+                        tmsg = f"Tag error ({track.name}): {tag_res.error}"
+                    progress_callback(index, total_folders, folder, tmsg)
 
         filename = format_playlist_name(
             folder,

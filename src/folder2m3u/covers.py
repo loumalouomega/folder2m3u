@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from folder2m3u.metadata import _DISC_FOLDER_RE, clean_name
+
 USER_AGENT = "folder2m3u/0.3.0 (https://github.com/loumalouomega/folder2m3u)"
 
 COMMON_COVER_NAMES: frozenset[str] = frozenset(
@@ -32,13 +34,6 @@ COMMON_COVER_NAMES: frozenset[str] = frozenset(
     }
 )
 
-_DISC_FOLDER_RE = re.compile(r"^(?:disc|disk|cd|side)\s*\d+$", re.IGNORECASE)
-_BRACKET_NOISE_RE = re.compile(
-    r"\s*[\[(](?:\d{4}|flac|mp3|wav|alac|ogg|opus|320\s*kbps|24bit|16bit|web|cd|vinyl|"
-    r"remaster(?:ed)?|deluxe(?:\s+edition)?|edition|bonus|explicit)[^)\]]*[\])]",
-    re.IGNORECASE,
-)
-
 CoverStatus = Literal["downloaded", "skipped", "not_found", "dry_run", "error"]
 
 
@@ -54,12 +49,6 @@ class CoverResult:
     album: str | None = None
     error: str | None = None
 
-
-def clean_name(text: str) -> str:
-    """Remove common release noise tags (year, format, remaster) from folder names."""
-    cleaned = _BRACKET_NOISE_RE.sub("", text)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(" -_")
-    return cleaned or text.strip()
 
 
 def find_existing_cover(folder: Path, preferred_filename: str = "cover.jpg") -> Path | None:

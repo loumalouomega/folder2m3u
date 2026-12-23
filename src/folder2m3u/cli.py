@@ -141,6 +141,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Overwrite existing cover images instead of skipping them.",
     )
     parser.add_argument(
+        "--fill-tags",
+        action="store_true",
+        help=(
+            "Infer missing audio tags (album, artist, genre, title, track/disc number, year) "
+            "from folder structure and write them via mutagen."
+        ),
+    )
+    parser.add_argument(
+        "--overwrite-tags",
+        action="store_true",
+        help="Overwrite existing audio tags when used with --fill-tags.",
+    )
+    parser.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -200,6 +213,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         fetch_covers=args.fetch_covers,
         cover_filename=args.cover_name,
         overwrite_covers=args.overwrite_covers,
+        fill_tags=args.fill_tags,
+        overwrite_tags=args.overwrite_tags,
     )
 
     def _on_progress(current: int, total: int, _folder: Path, message: str) -> None:
@@ -215,6 +230,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     for entry in result.entries:
         if entry.status == "error":
             print(f"Error: {entry.playlist_path.name}: {entry.error}", file=sys.stderr)
+
+    if result.tags_unavailable_count > 0:
+        print(
+            'Warning: mutagen is not installed; skipped filling audio tags '
+            '(install with: pip install "folder2m3u[metadata]").',
+            file=sys.stderr,
+        )
 
     if not args.quiet:
         prefix = "[Dry run] " if options.dry_run else ""
@@ -235,9 +257,25 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"{result.covers_not_found_count} not found, "
                 f"{result.covers_error_count} error(s)."
             )
+        tag_summary = ""
+        if options.fill_tags and result.tag_results:
+            if options.dry_run:
+                tag_summary = (
+                    f" Tags: {result.tags_dry_run_count} would update, "
+                    f"{result.tags_skipped_count} skipped, "
+                    f"{result.tags_unavailable_count} unavailable, "
+                    f"{result.tags_error_count} error(s)."
+                )
+            else:
+                tag_summary = (
+                    f" Tags: {result.tags_updated_count} updated, "
+                    f"{result.tags_skipped_count} skipped, "
+                    f"{result.tags_unavailable_count} unavailable, "
+                    f"{result.tags_error_count} error(s)."
+                )
         print(
             f"{prefix}Scanned {result.folders_scanned} folder(s) — "
-            f"{counts} ({result.total_tracks} track(s) total).{cover_summary}"
+            f"{counts} ({result.total_tracks} track(s) total).{cover_summary}{tag_summary}"
         )
 
     return 1 if result.error_count > 0 else 0

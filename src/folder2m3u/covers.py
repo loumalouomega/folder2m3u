@@ -50,7 +50,6 @@ class CoverResult:
     error: str | None = None
 
 
-
 def find_existing_cover(folder: Path, preferred_filename: str = "cover.jpg") -> Path | None:
     """Return an existing cover image file inside ``folder``, if present."""
     if not folder.is_dir():

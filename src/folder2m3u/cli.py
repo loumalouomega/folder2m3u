@@ -233,7 +233,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if result.tags_unavailable_count > 0:
         print(
-            'Warning: mutagen is not installed; skipped filling audio tags '
+            "Warning: mutagen is not installed; skipped filling audio tags "
             '(install with: pip install "folder2m3u[metadata]").',
             file=sys.stderr,
         )

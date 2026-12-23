@@ -11,7 +11,7 @@ from folder2m3u.core import (
     sanitize_filename,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "DEFAULT_AUDIO_EXTENSIONS",

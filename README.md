@@ -10,15 +10,18 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/folder2m3u/"><img src="https://img.shields.io/pypi/v/folder2m3u.svg" alt="PyPI Version"></a>
+  <a href="https://pypi.org/project/folder2m3u/"><img src="https://img.shields.io/pypi/dm/folder2m3u.svg" alt="PyPI Downloads"></a>
+  <a href="https://pypi.org/project/folder2m3u/"><img src="https://img.shields.io/pypi/pyversions/folder2m3u.svg" alt="Python Versions"></a>
   <a href="https://loumalouomega.github.io/folder2m3u/"><img src="https://img.shields.io/badge/download-website-14B8A6.svg" alt="Download Site"></a>
   <a href="https://github.com/loumalouomega/folder2m3u/actions/workflows/ci.yml"><img src="https://github.com/loumalouomega/folder2m3u/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB.svg" alt="Python 3.10+">
 </p>
 
 <p align="center">
   <a href="https://loumalouomega.github.io/folder2m3u/"><strong>Download Page</strong></a> ·
-  <a href="https://github.com/loumalouomega/folder2m3u/releases">GitHub Releases</a>
+  <a href="https://github.com/loumalouomega/folder2m3u/releases">GitHub Releases</a> ·
+  <a href="https://pypi.org/project/folder2m3u/">PyPI</a>
 </p>
 
 ---
@@ -65,19 +68,19 @@ Files placed directly inside `Music/` use the root folder name (`Music.m3u`). Em
 ### Core & CLI only (zero dependencies)
 
 ```bash
-pip install .
+pip install folder2m3u
 ```
 
 ### With PySide6 GUI
 
 ```bash
-pip install ".[gui]"
+pip install "folder2m3u[gui]"
 ```
 
 ### With GUI + audio tag metadata (`mutagen`)
 
 ```bash
-pip install ".[gui,metadata]"
+pip install "folder2m3u[gui,metadata]"
 ```
 
 ### Development
